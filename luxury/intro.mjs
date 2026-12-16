@@ -1,5 +1,6 @@
 // Opening sequence and photo collection. The game/knapsack logic stays in engine.mjs.
 import { LOOT } from "./engine.mjs";
+import { createDemoScene, DEMO_DURATION } from "./demo.mjs?v=optimal-demo1";
 import { drawProduct, drawPhoto, loadProductArt } from "./graphics.mjs?v=cinematic2";
 
 const $ = id => document.getElementById(id);
@@ -47,10 +48,12 @@ const scenes=[
     {until:5300,kind:"products",title:"Bag the icons.",subtitle:"The classics never go out of style.",ids:[0,4,6]},
     {until:8300,kind:"products",title:"Diamonds after dark.",subtitle:"Small pieces. Seriously big value.",ids:[16,2,8]},
     {until:11300,kind:"products",title:"Run in style.",subtitle:"A finishing touch for the perfect heist.",ids:[1,7,18]},
-    {until:15000,kind:"final",title:"Vault Run.",subtitle:"Expensive taste. Limited space. No second chances."}
+    {until:11300 + DEMO_DURATION,kind:"demo",title:"The perfect haul.",subtitle:"Optimal loot selection · practice mode · BFS navigation"},
+    {until:15000 + DEMO_DURATION,kind:"final",title:"Vault Run.",subtitle:"Expensive taste. Limited space. No second chances."}
 ];
 const dialog=$("cinematicIntro"), screen=$("introScreen");
 const duration=scenes.at(-1).until;
+let demoScene = null;
 let start=0,elapsed=0,sceneIndex=-1,frame=0,paused=false,sound=false,context=null,lastTick=-1;
 const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
 function tone(freq=90,len=.11,volume=.12,delay=0) {
@@ -76,6 +79,7 @@ function renderScene(i) {
     copy.className="scene-copy";
     copy.append(heading,description);
     screen.replaceChildren();
+    demoScene = null;
     if(scene.kind==="opening") {
         const clock=document.createElement("div");
         clock.className="intro-clock";
@@ -89,6 +93,10 @@ function renderScene(i) {
         scene.ids.forEach(id=>products.append(productCard(id,true)));
         screen.append(copy,products);
         tone(330,.18,.08);tone(495,.26,.06,.08);tone(660,.25,.05,.15);
+    } else if (scene.kind === "demo") {
+        screen.append(copy);
+        demoScene = createDemoScene(screen, tone);
+        tone(220,.2,.07);
     } else {
         const vault=document.createElement("div");vault.className="vault-doors";
         for(const side of ["left","right"]) {
@@ -123,6 +131,10 @@ function animate(now) {
     elapsed=Math.min(duration,now-start);
     const current=Math.min(scenes.length-1,scenes.findIndex(s=>elapsed<s.until)===-1?scenes.length-1:scenes.findIndex(s=>elapsed<s.until));
     if(current!==sceneIndex)renderScene(current);
+    if (demoScene && scenes[current].kind === "demo") {
+        const sceneStart = current === 0 ? 0 : scenes[current-1].until;
+        demoScene.update(elapsed - sceneStart);
+    }
     const second=Math.floor(elapsed/1000);
     if(second!==lastTick){lastTick=second; if(current===0) tone(140,.04,.10);}
     const progress=elapsed/duration*100;
@@ -161,5 +173,5 @@ $("replayIntro").addEventListener("click",resetIntro);
 await loadProductArt();
 showCollection();
 let seen=false;
-try { seen=sessionStorage.getItem("vault-run-cinematic")==="seen";sessionStorage.setItem("vault-run-cinematic","seen"); } catch {}
+try { seen=sessionStorage.getItem("vault-run-cinematic-demo")==="seen";sessionStorage.setItem("vault-run-cinematic-demo","seen"); } catch {}
 if(!seen && !motion.matches)resetIntro();
