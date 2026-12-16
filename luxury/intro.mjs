@@ -1,6 +1,6 @@
 // Opening sequence and photo collection. The game/knapsack logic stays in engine.mjs.
 import { LOOT } from "./engine.mjs";
-import { drawProduct, drawPhoto, loadProductArt } from "./graphics.mjs";
+import { drawProduct, drawPhoto, loadProductArt } from "./graphics.mjs?v=cinematic2";
 
 const $ = id => document.getElementById(id);
 const categories = [
