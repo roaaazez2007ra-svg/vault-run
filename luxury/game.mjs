@@ -2,7 +2,7 @@
 import { COLS, ROWS, CELL, START, EXITS, key, position, neighbors,
     bfs, shortestExit, makeLevel, sum, greedy, brute, dp, randomized } from "./engine.mjs";
 
-import { drawProduct, drawCharacter, drawCabinet, drawFloor, productThumb, playSound, setMuted, loadProductArt } from "./graphics.mjs";
+import { drawProduct, drawCharacter, drawCabinet, drawFloor, productThumb, playSound, setMuted, loadProductArt } from "./graphics.mjs?v=cinematic2";
 
 await loadProductArt();
 
