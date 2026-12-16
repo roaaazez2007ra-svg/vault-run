@@ -237,3 +237,37 @@ kbd { font-family:Arial,sans-serif; font-size:.78rem; color:#f5e7e7; display:inl
     .cinematic-intro * { animation-duration:0.01ms !important; animation-delay:0ms !important; }
     .collection-card { transition:none; }
 }
+
+/* Optimal gameplay preview inside the cinematic intro */
+.scene-demo { gap:18px; padding:18px 0; }
+.scene-demo .scene-copy h2 { font-size:clamp(2.4rem,5vw,4rem); margin-bottom:8px; }
+.scene-demo .scene-copy p { font-size:clamp(.86rem,1.6vw,1.13rem); }
+.demo-layout { display:grid; grid-template-columns:minmax(0,2fr) minmax(230px,1fr); gap:18px; align-items:start; width:min(100%,1000px); text-align:left; }
+.demo-layout>canvas { width:100%; border:1px solid #a67b57; border-radius:10px; }
+.demo-hud { min-width:0; padding:16px; background:#170e13; border:1px solid #65433c; border-radius:10px; }
+.demo-metrics { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-bottom:12px; }
+.demo-metrics>div { padding:10px; border:1px solid #50313b; border-radius:7px; background:#10090d; }
+.demo-metrics small { display:block; color:#c7a6aa; font-size:.62rem; letter-spacing:.06em; margin-bottom:5px; }
+.demo-metrics strong { display:block; color:#f1c58b; font:normal clamp(.92rem,2vw,1.3rem) Georgia,serif; white-space:nowrap; }
+.demo-meter { height:5px; border-radius:10px; background:#50313b; overflow:hidden; margin-bottom:14px; }
+.demo-meter>div { width:0; height:100%; background:linear-gradient(90deg,#a3314c,#e6bd83); transition:width .2s; }
+.demo-goal { display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; font-size:.8rem; color:#d7bca7; border-bottom:1px solid #55343a; padding-bottom:10px; }
+.demo-goal strong { color:#f1c58b; }
+.demo-current { min-height:72px; display:flex; align-items:center; gap:10px; margin:11px 0; color:#f3e0d2; }
+.demo-current strong,.demo-current small { display:block; }
+.demo-current strong { font:normal .95rem Georgia,serif; }
+.demo-current small { color:#c9a989; font-size:.75rem; margin-top:5px; }
+.demo-status { font-size:.83rem; color:#edc59e; min-height:2.5em; margin:8px 0 14px; line-height:1.4; }
+.demo-bag { display:flex; align-items:center; flex-wrap:wrap; gap:4px; min-height:34px; }
+.demo-count { color:#b69ca3; font-size:.72rem; margin-top:9px; }
+@media(max-width:680px) {
+    .demo-layout { grid-template-columns:minmax(0,1fr); gap:9px; max-width:540px; }
+    .demo-hud { padding:10px; }
+    .demo-metrics { margin-bottom:7px; }
+    .demo-metrics>div { padding:7px; }
+    .demo-current { min-height:45px; margin:7px 0; }
+    .demo-current canvas { width:40px!important; height:40px!important; }
+    .demo-status { min-height:0; margin:5px 0 8px; }
+    .demo-meter { margin-bottom:8px; }
+    .scene-demo { gap:12px; }
+}
