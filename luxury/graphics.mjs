@@ -1,5 +1,26 @@
 // Original game illustrations, drawn directly with Canvas.
-// No downloads, image dependencies or external audio files required.
+// Photo-style collectible art is bundled locally, with the original Canvas drawings as fallback.
+import { PRODUCT_ATLAS } from "./product-art.mjs";
+
+let productAtlas;
+let productArtPromise;
+export function loadProductArt() {
+    if (!productArtPromise) productArtPromise = new Promise(resolve => {
+        const image = new Image();
+        const timeout = setTimeout(() => resolve(false), 2500);
+        image.onload = () => { clearTimeout(timeout); productAtlas = image; resolve(true); };
+        image.onerror = () => { clearTimeout(timeout); resolve(false); };
+        image.src = PRODUCT_ATLAS;
+    });
+    return productArtPromise;
+}
+
+export function drawPhoto(ctx, id, x, y, size) {
+    if (!productAtlas || !Number.isInteger(id) || id < 0 || id > 19) return false;
+    const w = productAtlas.naturalWidth / 5, h = productAtlas.naturalHeight / 4;
+    ctx.drawImage(productAtlas, (id % 5)*w, Math.floor(id/5)*h, w, h, x, y, size, size);
+    return true;
+}
 
 function shape(ctx, points, fill, stroke = null, width = 1) {
     ctx.beginPath();
@@ -174,6 +195,18 @@ function perfume(ctx) {
 
 export function drawProduct(ctx, item, x, y, size = 40) {
     sprite(ctx, x, y, size, c => {
+        // Photo-style art on the boutique display. Preserve the old drawings as fallback.
+        c.save();
+        c.beginPath();
+        c.roundRect(2, 2, 36, 36, 5);
+        c.clip();
+        const photo = drawPhoto(c, item.id, 2, 2, 36);
+        c.restore();
+        if (photo) {
+            c.beginPath(); c.roundRect(2,2,36,36,5);
+            c.strokeStyle = "#986674"; c.lineWidth = .7; c.stroke();
+            return;
+        }
         // Boutique display mat beneath each collectible.
         rounded(c, 2, 2, 36, 36, 5, "#22171d", "#583340");
         line(c, [[5,35],[35,35]], "#9f6d75", 1);
