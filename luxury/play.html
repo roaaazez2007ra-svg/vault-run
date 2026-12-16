@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vault Run | Luxury Heist</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="play-header">
+        <a class="back-home" href="index.html">← Home</a>
+        <div class="brand">VAULT<span> RUN</span></div>
+        <p>Luxury heist · 0/1 Knapsack</p>
+    </header>
+    <main>
+        <section class="settings panel" aria-label="Mission settings">
+            <label>Difficulty
+                <select id="difficulty">
+                    <option value="1">Rookie · 90s</option>
+                    <option value="2">Pro · 75s</option>
+                    <option value="3">Expert · 60s</option>
+                </select>
+            </label>
+            <label>Bag capacity
+                <select id="capacity">
+                    <option value="6">6 kg</option>
+                    <option value="12">12 kg</option>
+                    <option value="18" selected>18 kg</option>
+                    <option value="24">24 kg</option>
+                    <option value="30">30 kg</option>
+                </select>
+            </label>
+            <label class="check"><input id="randomMap" type="checkbox"> Random map</label>
+            <label class="check"><input id="practice" type="checkbox"> Practice</label>
+            <button id="restartBtn" class="primary">New mission</button>
+            <button id="soundBtn" aria-pressed="false">Sound on</button>
+        </section>
+        <div class="layout">
+            <section class="panel game-panel">
+                <div class="hud">
+                    <div><small>TIME LEFT</small><strong id="timer">90s</strong></div>
+                    <div><small>BACKPACK</small><strong id="weight">0 / 18 kg</strong></div>
+                    <div><small>LOOT VALUE</small><strong id="value">$0</strong></div>
+                </div>
+                <div class="meter"><div id="weightBar"></div></div>
+                <canvas id="gameCanvas" width="600" height="440" tabindex="0" aria-label="Game grid"></canvas>
+                <div class="legend">
+                    <span><i class="player-key"></i> You</span><span><i class="wall-key"></i> Obstacle</span>
+                    <span><i class="guard-key"></i> Guard</span><span><i class="exit-key"></i> Exit</span>
+                </div>
+                <p id="message" role="status">Move to begin. Avoid obstacles and guards.</p>
+                <div class="actions">
+                    <button id="pickupBtn">Collect (E)</button>
+                    <button id="escapeBtn">Escape (Space)</button>
+                    <button id="hintBtn">Exit route (B)</button>
+                </div>
+                <div class="dpad" aria-label="Movement controls">
+                    <button data-move="0,-1" aria-label="Up">↑</button>
+                    <div><button data-move="-1,0" aria-label="Left">←</button>
+                    <button data-move="0,1" aria-label="Down">↓</button>
+                    <button data-move="1,0" aria-label="Right">→</button></div>
+                </div>
+                <p class="controls">Arrow keys / WASD to move · E to collect · Space at exit · R to restart</p>
+            </section>
+            <aside class="panel inventory-panel">
+                <h2>Backpack</h2>
+                <ul id="inventory"></ul>
+                <h2>Current item</h2>
+                <div id="nearby" class="muted">Stand on a luxury item to inspect it.</div>
+                <h2>Available loot</h2>
+                <ul id="lootList"></ul>
+            </aside>
+        </div>
+        <section class="panel analysis-panel">
+            <div class="analysis-head">
+                <div><h2>Algorithm analysis</h2><p>Compare strategies using every item in this mission.</p></div>
+                <button id="compareBtn" class="primary">Compare all</button>
+            </div>
+            <div class="actions">
+                <button data-algorithm="greedy">Greedy</button>
+                <button data-algorithm="brute">Brute force</button>
+                <button data-algorithm="dp">Dynamic programming</button>
+                <button data-algorithm="randomized">Randomized</button>
+            </div>
+            <div id="algorithmResult" class="results" aria-live="polite"></div>
+            <details id="dpDetails" hidden><summary>View dynamic programming table</summary><div id="dpTable" class="table-scroll"></div></details>
+        </section>
+        <footer>All item weights and values are fictional gameplay statistics. Route hints ignore guards.</footer>
+    </main>
+    <script type="module" src="game.mjs"></script>
+</body>
+</html>
