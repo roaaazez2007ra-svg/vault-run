@@ -12,6 +12,7 @@
     <header class="home-nav">
         <a href="index.html" class="home-logo" aria-label="Vault Run home">VAULT<span> RUN</span></a>
         <nav aria-label="Main navigation">
+            <a href="#collection">The collection</a>
             <a href="#how-to-play">How to play</a>
             <a class="home-cta small" href="play.html">Play now</a>
         </nav>
@@ -25,6 +26,7 @@
                 <div class="home-actions">
                     <a class="home-cta" href="play.html">Start game <span aria-hidden="true">→</span></a>
                     <a class="home-secondary" href="#how-to-play">How to play</a>
+                    <button class="intro-replay" id="replayIntro" type="button">▷ Watch the intro</button>
                 </div>
                 <div class="hero-facts">
                     <span><strong>19</strong> luxury items</span>
@@ -41,6 +43,13 @@
             </div>
         </section>
 
+        <section class="collection-section" id="collection" aria-labelledby="collection-title">
+            <div class="collection-heading">
+                <div><h2 id="collection-title">The collection.</h2><p>Meet the 19 pieces you could take home. Choose wisely.</p></div>
+                <div class="collection-filters" aria-label="Filter products" id="collectionFilters"></div>
+            </div>
+            <div class="collection-grid" id="collectionGrid"></div>
+        </section>
         <section class="how-section" id="how-to-play" aria-labelledby="how-title">
             <div class="home-section-head">
                 <h2 id="how-title">How to play</h2>
@@ -95,11 +104,30 @@
             <h2>Ready to make your move?</h2>
             <a class="home-cta" href="play.html">Start game <span aria-hidden="true">→</span></a>
         </section>
-        <footer>Educational algorithms game. Luxury item statistics are fictional.</footer>
+        <footer>Educational algorithms game. Luxury item statistics and product illustrations are fictional representations.</footer>
     </main>
+    <dialog id="cinematicIntro" class="cinematic-intro" aria-label="Vault Run introduction">
+        <div class="intro-shell">
+            <div class="intro-top">
+                <span class="intro-wordmark">VAULT<span> RUN</span></span>
+                <div class="intro-controls">
+                    <button type="button" id="introAudio" aria-pressed="false">Sound off</button>
+                    <button type="button" id="introPause" aria-pressed="false">Pause</button>
+                    <button type="button" id="introSkip">Skip intro →</button>
+                </div>
+            </div>
+            <div class="intro-screen" id="introScreen" aria-live="off"></div>
+            <div class="intro-footer">
+                <div class="intro-progress" role="progressbar" aria-label="Intro progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div></div></div>
+                <button type="button" id="introEnter" class="home-cta">Enter the vault <span aria-hidden="true">→</span></button>
+            </div>
+        </div>
+    </dialog>
+    <script type="module" src="intro.mjs"></script>
     <script type="module">
-        import {drawFloor, drawCabinet, drawProduct, drawCharacter} from "./graphics.mjs";
+        import {drawFloor, drawCabinet, drawProduct, drawCharacter, loadProductArt} from "./graphics.mjs";
         import {LOOT} from "./engine.mjs";
+        await loadProductArt();
         const canvas = document.getElementById("homePreview");
         const ctx = canvas.getContext("2d");
         const tile = 40;
