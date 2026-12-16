@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#090708">
     <meta name="description" content="A luxury boutique heist game built around the 0/1 Knapsack Problem.">
     <title>Vault Run — Luxury Heist</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=cinematic2">
 </head>
 <body class="home-page">
     <header class="home-nav">
@@ -123,9 +123,9 @@
             </div>
         </div>
     </dialog>
-    <script type="module" src="intro.mjs"></script>
+    <script type="module" src="intro.mjs?v=cinematic2"></script>
     <script type="module">
-        import {drawFloor, drawCabinet, drawProduct, drawCharacter, loadProductArt} from "./graphics.mjs";
+        import {drawFloor, drawCabinet, drawProduct, drawCharacter, loadProductArt} from "./graphics.mjs?v=cinematic2";
         import {LOOT} from "./engine.mjs";
         await loadProductArt();
         const canvas = document.getElementById("homePreview");
