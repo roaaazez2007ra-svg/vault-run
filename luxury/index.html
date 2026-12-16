@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090708">
+    <meta name="description" content="A luxury boutique heist game built around the 0/1 Knapsack Problem.">
+    <title>Vault Run — Luxury Heist</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="home-page">
+    <header class="home-nav">
+        <a href="index.html" class="home-logo" aria-label="Vault Run home">VAULT<span> RUN</span></a>
+        <nav aria-label="Main navigation">
+            <a href="#how-to-play">How to play</a>
+            <a class="home-cta small" href="play.html">Play now</a>
+        </nav>
+    </header>
+    <main class="home-main">
+        <section class="home-hero" aria-labelledby="welcome-title">
+            <div class="hero-copy">
+                <p class="hero-kicker">THE LUXURY HEIST</p>
+                <h1 id="welcome-title">Vault<br><em>Run.</em></h1>
+                <p class="hero-description">Collect the most valuable luxury items, outsmart the guards, and escape before time runs out. Every kilogram counts.</p>
+                <div class="home-actions">
+                    <a class="home-cta" href="play.html">Start game <span aria-hidden="true">→</span></a>
+                    <a class="home-secondary" href="#how-to-play">How to play</a>
+                </div>
+                <div class="hero-facts">
+                    <span><strong>19</strong> luxury items</span>
+                    <span><strong>30 kg</strong> max capacity</span>
+                    <span><strong>3</strong> difficulty levels</span>
+                </div>
+            </div>
+            <div class="hero-art">
+                <div class="preview-frame">
+                    <div class="preview-top"><span>THE BOUTIQUE</span><span class="preview-live">MISSION READY</span></div>
+                    <canvas id="homePreview" width="520" height="360" aria-label="Illustration of the Vault Run game board"></canvas>
+                    <div class="preview-bottom"><span>Loot wisely.</span><span>Escape safely.</span></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="how-section" id="how-to-play" aria-labelledby="how-title">
+            <div class="home-section-head">
+                <h2 id="how-title">How to play</h2>
+                <p>Choose a mission, collect your best haul, and make it out alive.</p>
+            </div>
+            <div class="instruction-grid">
+                <article class="instruction">
+                    <span class="instruction-icon">01</span>
+                    <h3>Choose your mission</h3>
+                    <p>Select a difficulty and backpack capacity. Turn on random maps for a new layout, or use practice mode to play without guards or a timer.</p>
+                </article>
+                <article class="instruction">
+                    <span class="instruction-icon">02</span>
+                    <h3>Collect valuable loot</h3>
+                    <p>Walk onto a bag, watch, jewellery or perfume and press <kbd>E</kbd>. Check its weight and value before collecting. Drop items to make room for better ones.</p>
+                </article>
+                <article class="instruction">
+                    <span class="instruction-icon">03</span>
+                    <h3>Make your escape</h3>
+                    <p>Avoid display cabinets, guards and the map boundary: any collision costs the mission. Reach a green exit with at least one item and press <kbd>Space</kbd>.</p>
+                </article>
+            </div>
+            <div class="controls-panel">
+                <div>
+                    <h3>Controls</h3>
+                    <p>On mobile, use the movement and action buttons on screen.</p>
+                </div>
+                <dl class="key-grid">
+                    <div><dt><kbd>↑ ↓ ← →</kbd> <kbd>W A S D</kbd></dt><dd>Move</dd></div>
+                    <div><dt><kbd>E</kbd></dt><dd>Collect</dd></div>
+                    <div><dt><kbd>Space</kbd></dt><dd>Escape</dd></div>
+                    <div><dt><kbd>B</kbd></dt><dd>Show exit route</dd></div>
+                    <div><dt><kbd>R</kbd></dt><dd>Restart</dd></div>
+                </dl>
+            </div>
+        </section>
+
+        <section class="home-algorithms" aria-labelledby="algorithm-title">
+            <div>
+                <h2 id="algorithm-title">The strategy behind the heist</h2>
+                <p>The game is an interactive 0/1 Knapsack Problem. Maximize the total value of indivisible items without exceeding the bag capacity. After a mission, compare your haul against the optimal solution.</p>
+            </div>
+            <div class="algorithm-list">
+                <div><strong>Greedy</strong><span>Value-to-weight ratio</span></div>
+                <div><strong>Brute Force</strong><span>All possible subsets</span></div>
+                <div><strong>Dynamic Programming</strong><span>Optimal packing and table</span></div>
+                <div><strong>Randomized Search</strong><span>Random packing trials</span></div>
+                <div><strong>BFS</strong><span>Shortest exit paths</span></div>
+            </div>
+        </section>
+        <section class="home-ready">
+            <h2>Ready to make your move?</h2>
+            <a class="home-cta" href="play.html">Start game <span aria-hidden="true">→</span></a>
+        </section>
+        <footer>Educational algorithms game. Luxury item statistics are fictional.</footer>
+    </main>
+    <script type="module">
+        import {drawFloor, drawCabinet, drawProduct, drawCharacter} from "./graphics.mjs";
+        import {LOOT} from "./engine.mjs";
+        const canvas = document.getElementById("homePreview");
+        const ctx = canvas.getContext("2d");
+        const tile = 40;
+        for (let y=0;y<9;y++) for(let x=0;x<13;x++) {
+            drawFloor(ctx,x*tile,y*tile,tile,(x+y)%2===0);
+        }
+        for (const [x,y] of [[2,2],[2,3],[2,4],[5,3],[6,3],[7,3],[10,5],[10,6]]) {
+            drawCabinet(ctx,x*tile,y*tile,tile);
+        }
+        for (const [id,x,y] of [[0,1,1],[2,6,1],[4,10,1],[5,4,5],[16,9,7],[18,11,3],[1,7,6]]) {
+            drawProduct(ctx,{...LOOT[id],id},x*tile,y*tile,tile);
+        }
+        for (const [x,y] of [[3,6],[11,5]]) drawCharacter(ctx,x*tile,y*tile,tile,true);
+        drawCharacter(ctx,6*tile,7*tile,tile,false);
+        ctx.fillStyle="#1a4435";
+        ctx.fillRect(482,162,36,36);
+        ctx.font="bold 10px Arial";
+        ctx.fillStyle="#79d6a2";
+        ctx.textAlign="center";
+        ctx.textBaseline="middle";
+        ctx.fillText("EXIT",500,180);
+    </script>
+</body>
+</html>
