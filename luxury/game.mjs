@@ -2,7 +2,9 @@
 import { COLS, ROWS, CELL, START, EXITS, key, position, neighbors,
     bfs, shortestExit, makeLevel, sum, greedy, brute, dp, randomized } from "./engine.mjs";
 
-import { drawProduct, drawCharacter, drawCabinet, drawFloor, productThumb, playSound, setMuted } from "./graphics.mjs";
+import { drawProduct, drawCharacter, drawCabinet, drawFloor, productThumb, playSound, setMuted, loadProductArt } from "./graphics.mjs";
+
+await loadProductArt();
 
 const $ = id => document.getElementById(id);
 const canvas = $("gameCanvas");
