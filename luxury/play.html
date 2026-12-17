@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Vault Run | Luxury Heist</title>
-    <link rel="stylesheet" href="style.css?v=cinematic2">
+    <link rel="stylesheet" href="style.css?v=police-voice1">
 </head>
 <body>
     <header class="play-header">
@@ -45,10 +45,10 @@
                 <div class="meter"><div id="weightBar"></div></div>
                 <canvas id="gameCanvas" width="600" height="440" tabindex="0" aria-label="Game grid"></canvas>
                 <div class="legend">
-                    <span><i class="player-key"></i> You</span><span><i class="wall-key"></i> Obstacle</span>
-                    <span><i class="guard-key"></i> Guard</span><span><i class="exit-key"></i> Exit</span>
+                    <span><i class="player-key"></i> Thief</span><span><i class="wall-key"></i> Obstacle</span>
+                    <span><i class="guard-key"></i> Police</span><span><i class="exit-key"></i> Exit</span>
                 </div>
-                <p id="message" role="status">Move to begin. Avoid obstacles and guards.</p>
+                <p id="message" role="status">Move to begin. Avoid obstacles and police.</p>
                 <div class="actions">
                     <button id="pickupBtn">Collect (E)</button>
                     <button id="escapeBtn">Escape (Space)</button>
@@ -85,8 +85,8 @@
             <div id="algorithmResult" class="results" aria-live="polite"></div>
             <details id="dpDetails" hidden><summary>View dynamic programming table</summary><div id="dpTable" class="table-scroll"></div></details>
         </section>
-        <footer>All item weights and values are fictional gameplay statistics. Route hints ignore guards.</footer>
+        <footer>All item weights and values are fictional gameplay statistics. Route hints ignore police.</footer>
     </main>
-    <script type="module" src="game.mjs?v=cinematic2"></script>
+    <script type="module" src="game.mjs?v=police-voice1"></script>
 </body>
 </html>

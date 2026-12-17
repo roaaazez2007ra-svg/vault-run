@@ -1,7 +1,7 @@
 // Opening sequence and photo collection. The game/knapsack logic stays in engine.mjs.
-import { LOOT } from "./engine.mjs";
-import { createDemoScene, DEMO_DURATION } from "./demo.mjs?v=optimal-demo1";
-import { drawProduct, drawPhoto, loadProductArt } from "./graphics.mjs?v=cinematic2";
+import { LOOT } from "./engine.mjs?v=police-voice1";
+import { createDemoScene, DEMO_DURATION } from "./demo.mjs?v=police-voice1";
+import { drawProduct, drawPhoto, loadProductArt } from "./graphics.mjs?v=police-voice1";
 
 const $ = id => document.getElementById(id);
 const categories = [
@@ -54,18 +54,82 @@ const scenes=[
 const dialog=$("cinematicIntro"), screen=$("introScreen");
 const duration=scenes.at(-1).until;
 let demoScene = null;
-let start=0,elapsed=0,sceneIndex=-1,frame=0,paused=false,sound=false,context=null,lastTick=-1;
+let start=0,elapsed=0,sceneIndex=-1,frame=0,paused=false,sound=false,playRequest=0;
 const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
-function tone(freq=90,len=.11,volume=.12,delay=0) {
-    if (!sound || !context || context.state!=="running") return;
-    try {
-        const osc=context.createOscillator(), gain=context.createGain(), t=context.currentTime+delay;
-        osc.type="sine"; osc.frequency.setValueAtTime(freq,t);
-        gain.gain.setValueAtTime(.001,t);
-        gain.gain.exponentialRampToValueAtTime(volume,t+.012);
-        gain.gain.exponentialRampToValueAtTime(.001,t+len);
-        osc.connect(gain).connect(context.destination); osc.start(t); osc.stop(t+len+.02);
-    } catch {}
+const narration=$("introNarration"), caption=$("introCaption");
+const captions=[
+    [
+        120,
+        2220,
+        "The vault is waiting."
+    ],
+    [
+        2420,
+        5220,
+        "Nineteen treasures. One backpack."
+    ],
+    [
+        5470,
+        8180,
+        "Every kilogram counts."
+    ],
+    [
+        8470,
+        11200,
+        "Choose your treasure wisely."
+    ],
+    [
+        11400,
+        14550,
+        "Move with the arrows. Press E to collect."
+    ],
+    [
+        14600,
+        17830,
+        "Avoid the police and obstacles."
+    ],
+    [
+        17900,
+        21130,
+        "Dynamic programming finds the best haul."
+    ],
+    [
+        21180,
+        24480,
+        "Reach a green exit. Press space to escape."
+    ],
+    [
+        24530,
+        25880,
+        "Time is running out."
+    ],
+    [
+        26130,
+        29450,
+        "Make your move. Vault Run."
+    ]
+];
+let displayedCaption="";
+function updateCaption(ms) {
+    const words=captions.find(([a,b])=>ms>=a && ms<b)?.[2] || "";
+    if(words!==displayedCaption){displayedCaption=words;caption.textContent=words;}
+}
+function soundLabel(){
+    $("introAudio").textContent=sound?"Mute narration":"Enable narration";
+    $("introAudio").setAttribute("aria-pressed",String(sound));
+}
+function silence() {
+    playRequest++;
+    narration.pause();
+}
+function startNarration() {
+    if(!sound || !dialog.open || paused) return;
+    const request=++playRequest;
+    narration.currentTime=elapsed/1000;
+    narration.play().catch(()=>{
+        if(request!==playRequest)return;
+        sound=false; soundLabel();
+    });
 }
 function renderScene(i) {
     const scene=scenes[i];
@@ -86,17 +150,17 @@ function renderScene(i) {
         clock.setAttribute("aria-hidden","true");
         const hand=document.createElement("i"); clock.append(hand);
         screen.append(clock,copy);
-        tone(95,.28,.16);
+
     } else if(scene.kind==="products") {
         const products=document.createElement("div");
         products.className="reveal-products";
         scene.ids.forEach(id=>products.append(productCard(id,true)));
         screen.append(copy,products);
-        tone(330,.18,.08);tone(495,.26,.06,.08);tone(660,.25,.05,.15);
+
     } else if (scene.kind === "demo") {
         screen.append(copy);
-        demoScene = createDemoScene(screen, tone);
-        tone(220,.2,.07);
+        demoScene = createDemoScene(screen);
+
     } else {
         const vault=document.createElement("div");vault.className="vault-doors";
         for(const side of ["left","right"]) {
@@ -109,21 +173,25 @@ function renderScene(i) {
         const brand=document.createElement("span");brand.className="intro-final-label";brand.textContent="THE LUXURY HEIST";
         copy.prepend(brand);
         screen.append(vault,copy);
-        tone(90,.38,.14);tone(196,.65,.07,.15);tone(294,.6,.07,.25);tone(392,.7,.08,.35);
+
     }
 }
 function closeIntro() {
     cancelAnimationFrame(frame);
+    silence();
     if(dialog.open)dialog.close();
 }
-function resetIntro() {
+function resetIntro(withSound=false) {
     cancelAnimationFrame(frame);
-    elapsed=0;sceneIndex=-1;lastTick=-1;paused=false;start=performance.now();
+    silence(); sound=withSound; soundLabel();
+    elapsed=0;sceneIndex=-1;paused=false;start=performance.now();
+    updateCaption(0);
     $("introPause").textContent="Pause";
     $("introPause").setAttribute("aria-pressed","false");
     dialog.classList.remove("intro-paused");
     if(!dialog.open)dialog.showModal();
     renderScene(0);
+    startNarration();
     frame=requestAnimationFrame(animate);
 }
 function animate(now) {
@@ -135,8 +203,8 @@ function animate(now) {
         const sceneStart = current === 0 ? 0 : scenes[current-1].until;
         demoScene.update(elapsed - sceneStart);
     }
-    const second=Math.floor(elapsed/1000);
-    if(second!==lastTick){lastTick=second; if(current===0) tone(140,.04,.10);}
+    updateCaption(elapsed);
+    if(sound && !narration.paused && narration.readyState>=2 && Math.abs(narration.currentTime-elapsed/1000)>.35) narration.currentTime=elapsed/1000;
     const progress=elapsed/duration*100;
     const progressbar=dialog.querySelector(".intro-progress");
     progressbar.firstElementChild.style.width=progress+"%";
@@ -152,26 +220,18 @@ $("introPause").addEventListener("click",()=>{
     dialog.classList.toggle("intro-paused",paused);
     $("introPause").textContent=paused?"Resume":"Pause";
     $("introPause").setAttribute("aria-pressed",String(paused));
-    if(paused)cancelAnimationFrame(frame);
-    else{start=performance.now()-elapsed;frame=requestAnimationFrame(animate);}
+    if(paused){cancelAnimationFrame(frame);silence();}
+    else{start=performance.now()-elapsed;startNarration();frame=requestAnimationFrame(animate);}
 });
-$("introAudio").addEventListener("click",async()=>{
-    sound=!sound;
-    if(sound){
-        const Audio=globalThis.AudioContext||globalThis.webkitAudioContext;
-        if(Audio) {
-            try { context ||= new Audio(); await context.resume(); if(sound)tone(330,.18,.08); }
-            catch {sound=false;}
-        } else sound=false;
-    }
-    $("introAudio").textContent=sound?"Sound on":"Sound off";
-    $("introAudio").setAttribute("aria-pressed",String(sound));
+$("introAudio").addEventListener("click",()=>{
+    if(sound){sound=false;silence();soundLabel();}
+    else resetIntro(true); // Replay from the beginning so no spoken instruction is missed.
 });
 dialog.addEventListener("cancel",event=>{event.preventDefault();closeIntro();});
-dialog.addEventListener("close",()=>{cancelAnimationFrame(frame);$("replayIntro").focus({preventScroll:true});});
-$("replayIntro").addEventListener("click",resetIntro);
+dialog.addEventListener("close",()=>{cancelAnimationFrame(frame);silence();$("replayIntro").focus({preventScroll:true});});
+$("replayIntro").addEventListener("click",()=>resetIntro(true));
 await loadProductArt();
 showCollection();
 let seen=false;
-try { seen=sessionStorage.getItem("vault-run-cinematic-demo")==="seen";sessionStorage.setItem("vault-run-cinematic-demo","seen"); } catch {}
+try { seen=sessionStorage.getItem("vault-run-narrated-demo-v1")==="seen";sessionStorage.setItem("vault-run-narrated-demo-v1","seen"); } catch {}
 if(!seen && !motion.matches)resetIntro();

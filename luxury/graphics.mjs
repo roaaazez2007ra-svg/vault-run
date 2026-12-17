@@ -242,44 +242,72 @@ export function drawProduct(ctx, item, x, y, size = 40) {
     });
 }
 
+// Gold shield makes the police uniform identifiable at small grid sizes.
+function badge(c,x,y,scale=1) {
+    c.save(); c.translate(x,y); c.scale(scale,scale);
+    shape(c,[[0,-3],[3,-2],[3,1],[0,4],[-3,1],[-3,-2]],"#f4ca68","#8a521f",.6);
+    circle(c,0,0,1.1,"#fff0a9");
+    c.restore();
+}
+
 export function drawCharacter(ctx, x, y, size = 40, guard = false, facing = 0) {
     sprite(ctx, x, y, size, c => {
-        // Shadow
-        c.beginPath();
-        c.ellipse(20,34,12,3,0,0,Math.PI*2);
-        c.fillStyle="#090708";
-        c.fill();
-        // Legs and shoes.
-        rounded(c,12,23,7,12,2,"#30232b");
-        rounded(c,21,23,7,12,2,"#30232b");
-        rounded(c,10,32,10,4,1,"#110d10","#59424b");
-        rounded(c,20,32,10,4,1,"#110d10","#59424b");
-        // Body, arms, uniform/coat
-        const suit = guard ? "#425565" : "#8f3047";
-        const trim = guard ? "#9db7ca" : "#e57385";
-        rounded(c,9,15,22,13,4,suit,trim);
-        rounded(c,7,17,5,11,2,suit,trim);
-        rounded(c,28,17,5,11,2,suit,trim);
-        line(c,[[20,17],[20,27]],trim,1.5);
-        // Head, hair or security cap
-        rounded(c,13,5,14,13,5,"#dcb199","#5a3b32");
+        // A high-contrast police danger tile, shared by game and landing preview.
         if (guard) {
-            rounded(c,11,3,18,7,2,"#253a4c","#9db7ca");
-            rounded(c,10,9,20,3,1,"#162732");
-            rounded(c,23,19,4,4,1,gold);
-        } else {
-            rounded(c,11,3,18,7,4,"#392832","#bd8595");
-            rounded(c,12,11,16,5,2,"#222027");
-            circle(c,16,13,1.2,"#f7dacb");
-            circle(c,24,13,1.2,"#f7dacb");
-            // Small burgundy cross-body bag
-            line(c,[[12,16],[27,26]],gold,1.2);
-            rounded(c,24,23,7,6,2,"#571327",gold);
+            rounded(c,1,1,38,38,4,"#253e65","#73baff",1.7);
+            c.fillStyle="#c74766"; c.fillRect(2,3,2,34);
+            c.fillStyle="#7fcfff"; c.fillRect(36,3,2,34);
+            c.strokeStyle="#dceeff"; c.lineWidth=.65;
+            c.strokeRect(4,4,32,32);
         }
-        // Direction indicator, helpful at small scale
+        c.beginPath(); c.ellipse(20,35,13,3,0,0,Math.PI*2);
+        c.fillStyle="#050507"; c.fill();
+        const suit=guard?"#18345c":"#08090d";
+        const trim=guard?"#8bb6e8":"#7f8591";
+        // Dark tactical trousers and boots.
+        rounded(c,12,24,7.5,11,2,suit,trim);
+        rounded(c,20.5,24,7.5,11,2,suit,trim);
+        rounded(c,10,32,10,4,1,"#08090c","#6c7485");
+        rounded(c,20,32,10,4,1,"#08090c","#6c7485");
+        // Jacket, sleeves and belt.
+        rounded(c,9,15,22,14,4,suit,trim);
+        rounded(c,6.5,17,5.5,11,2,suit,trim);
+        rounded(c,28,17,5.5,11,2,suit,trim);
+        rounded(c,10,25,20,3,1,"#05070a",trim);
+        rounded(c,18.5,25,3,2.5,.6,guard?"#e3bd63":"#838a95");
+        if (guard) {
+            // Police cap, face, shoulder bars, gold shield and chest ID.
+            rounded(c,13,5,14,13,4,"#e3b79a","#684739");
+            rounded(c,9,3,22,7,2,"#0c2346","#9bc8f2");
+            rounded(c,10,9,20,3,1,"#050d21","#6c97cd");
+            badge(c,20,6.5,.63);
+            circle(c,16.5,13.6,1,"#152337");
+            circle(c,23.5,13.6,1,"#152337");
+            line(c,[[18,16],[22,16]],"#885c50",.7);
+            line(c,[[10,16],[14,16]],"#f5d67b",1.7);
+            line(c,[[26,16],[30,16]],"#f5d67b",1.7);
+            shape(c,[[17,16],[20,19],[23,16]],"#b3cbe5");
+            badge(c,26,20,.75);
+            rounded(c,12,19,5,2,0.5,"#d5e6fd");
+            rounded(c,11,22,6,2.7,.7,"#102a50","#6590bb");
+        } else {
+            // Black hood, full balaclava, a narrow eye opening, gloves and bag.
+            rounded(c,10,2.5,20,17,7,"#08090d","#8b909c");
+            rounded(c,12.5,8,15,7,2.5,"#ceb39d","#03050a");
+            rounded(c,12,14,16,5,2,"#030409","#444955");
+            rounded(c,14,9.5,5,3,1,"#171b24");
+            rounded(c,21,9.5,5,3,1,"#171b24");
+            circle(c,16.5,10.8,.65,"#f7f3e7");
+            circle(c,23.5,10.8,.65,"#f7f3e7");
+            line(c,[[19,17],[19,24]],"#737e90",.8);
+            line(c,[[12,16],[27,26]],"#8b919e",1.3);
+            rounded(c,24,22.5,7.5,7,2,"#171a22","#a4a9b4");
+            rounded(c,7,25,5,3,1,"#030409","#80838b");
+            rounded(c,28,25,5,3,1,"#030409","#80838b");
+        }
         if (facing !== 0 && !guard) {
-            const side = facing > 0 ? 34 : 6;
-            circle(c,side,7,1.4,"#ffe6eb");
+            const side = facing > 0 ? 35 : 5;
+            circle(c,side,7,1.3,"#f5e4bd");
         }
     });
 }
@@ -322,8 +350,35 @@ export function productThumb(item, size = 34) {
 // Original synthesized sound effects.
 let audioContext;
 let muted = false;
+let activeSiren = null;
+let sirenGeneration = 0;
 
-export function setMuted(value) { muted = value; }
+export function stopSiren() {
+    sirenGeneration++;
+    if (!activeSiren) return;
+    try { activeSiren.gain.gain.setTargetAtTime(.0001,audioContext.currentTime,.025); activeSiren.osc.stop(audioContext.currentTime+.10); } catch {}
+    activeSiren = null;
+}
+export function setMuted(value) { muted = value; if (muted) stopSiren(); }
+
+function captureSiren() {
+    const t=audioContext.currentTime;
+    const osc=audioContext.createOscillator(), gain=audioContext.createGain();
+    osc.type="triangle";
+    osc.frequency.setValueAtTime(540,t);
+    for (let i=0;i<3;i++) {
+        osc.frequency.linearRampToValueAtTime(980,t+i*.7+.35);
+        osc.frequency.linearRampToValueAtTime(540,t+(i+1)*.7);
+    }
+    gain.gain.setValueAtTime(.0001,t);
+    gain.gain.exponentialRampToValueAtTime(.125,t+.06);
+    gain.gain.setValueAtTime(.125,t+1.95);
+    gain.gain.exponentialRampToValueAtTime(.0001,t+2.15);
+    osc.connect(gain).connect(audioContext.destination);
+    osc.start(t); osc.stop(t+2.17);
+    activeSiren={osc,gain};
+    osc.onended=()=>{if(activeSiren?.osc===osc)activeSiren=null;osc.disconnect();gain.disconnect();};
+}
 
 export function playSound(name) {
     if (muted) return;
@@ -331,8 +386,14 @@ export function playSound(name) {
     if (!Audio) return;
     try {
         audioContext ||= new Audio();
+        if(name==="siren") stopSiren();
+        const generation=sirenGeneration;
         const schedule = () => {
             if (muted) return;
+            if (name==="siren") {
+                if(generation===sirenGeneration) captureSiren();
+                return;
+            }
             const cues = {
                 start: [[330,0,.08],[440,.08,.10]],
                 pickup: [[660,0,.10],[880,.10,.14]],

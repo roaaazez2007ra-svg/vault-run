@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#090708">
     <meta name="description" content="A luxury boutique heist game built around the 0/1 Knapsack Problem.">
     <title>Vault Run — Luxury Heist</title>
-    <link rel="stylesheet" href="style.css?v=optimal-demo1">
+    <link rel="stylesheet" href="style.css?v=police-voice1">
 </head>
 <body class="home-page">
     <header class="home-nav">
@@ -22,11 +22,11 @@
             <div class="hero-copy">
                 <p class="hero-kicker">THE LUXURY HEIST</p>
                 <h1 id="welcome-title">Vault<br><em>Run.</em></h1>
-                <p class="hero-description">Collect the most valuable luxury items, outsmart the guards, and escape before time runs out. Every kilogram counts.</p>
+                <p class="hero-description">Collect the most valuable luxury items, outsmart the police, and escape before time runs out. Every kilogram counts.</p>
                 <div class="home-actions">
                     <a class="home-cta" href="play.html">Start game <span aria-hidden="true">→</span></a>
                     <a class="home-secondary" href="#how-to-play">How to play</a>
-                    <button class="intro-replay" id="replayIntro" type="button">▷ Watch the intro</button>
+                    <button class="intro-replay" id="replayIntro" type="button">▷ Watch narrated intro</button>
                 </div>
                 <div class="hero-facts">
                     <span><strong>19</strong> luxury items</span>
@@ -59,7 +59,7 @@
                 <article class="instruction">
                     <span class="instruction-icon">01</span>
                     <h3>Choose your mission</h3>
-                    <p>Select a difficulty and backpack capacity. Turn on random maps for a new layout, or use practice mode to play without guards or a timer.</p>
+                    <p>Select a difficulty and backpack capacity. Turn on random maps for a new layout, or use practice mode to play without police or a timer.</p>
                 </article>
                 <article class="instruction">
                     <span class="instruction-icon">02</span>
@@ -69,7 +69,7 @@
                 <article class="instruction">
                     <span class="instruction-icon">03</span>
                     <h3>Make your escape</h3>
-                    <p>Avoid display cabinets, guards and the map boundary: any collision costs the mission. Reach a green exit with at least one item and press <kbd>Space</kbd>.</p>
+                    <p>Avoid display cabinets, police and the map boundary: any collision costs the mission. Reach a green exit with at least one item and press <kbd>Space</kbd>.</p>
                 </article>
             </div>
             <div class="controls-panel">
@@ -111,22 +111,24 @@
             <div class="intro-top">
                 <span class="intro-wordmark">VAULT<span> RUN</span></span>
                 <div class="intro-controls">
-                    <button type="button" id="introAudio" aria-pressed="false">Sound off</button>
+                    <button type="button" id="introAudio" aria-pressed="false">Enable narration</button>
                     <button type="button" id="introPause" aria-pressed="false">Pause</button>
                     <button type="button" id="introSkip">Skip intro →</button>
                 </div>
             </div>
             <div class="intro-screen" id="introScreen" aria-live="off"></div>
+            <p id="introCaption" class="intro-caption" aria-live="off"></p>
+            <audio id="introNarration" src="intro-narration.mp3?v=police-voice1" preload="auto"></audio>
             <div class="intro-footer">
                 <div class="intro-progress" role="progressbar" aria-label="Intro progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div></div></div>
                 <button type="button" id="introEnter" class="home-cta">Enter the vault <span aria-hidden="true">→</span></button>
             </div>
         </div>
     </dialog>
-    <script type="module" src="intro.mjs?v=optimal-demo1"></script>
+    <script type="module" src="intro.mjs?v=police-voice1"></script>
     <script type="module">
-        import {drawFloor, drawCabinet, drawProduct, drawCharacter, loadProductArt} from "./graphics.mjs?v=cinematic2";
-        import {LOOT} from "./engine.mjs";
+        import {drawFloor, drawCabinet, drawProduct, drawCharacter, loadProductArt} from "./graphics.mjs?v=police-voice1";
+        import {LOOT} from "./engine.mjs?v=police-voice1";
         await loadProductArt();
         const canvas = document.getElementById("homePreview");
         const ctx = canvas.getContext("2d");

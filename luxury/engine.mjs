@@ -134,7 +134,8 @@ export function neighbors(k, walls) {
 
 // Breadth-first search: shortest path in an unweighted grid, O(V+E).
 export function bfs(start, end, walls) {
-    if (walls.has(start) || walls.has(end)) return null;
+    const valid = k => Number.isInteger(k) && k >= 0 && k < COLS*ROWS && !walls.has(k);
+    if (!valid(start) || !valid(end)) return null;
     const queue = [start], previous = new Map([[start, null]]);
     for (let i = 0; i < queue.length; i++) {
         const current = queue[i];

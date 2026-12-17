@@ -2,10 +2,10 @@
 import {
     COLS, ROWS, CELL, START, EXITS, position,
     makeLevel, dp, bfs, shortestExit
-} from "./engine.mjs";
+} from "./engine.mjs?v=police-voice1";
 import {
     drawFloor, drawCabinet, drawProduct, drawCharacter, productThumb
-} from "./graphics.mjs?v=cinematic2";
+} from "./graphics.mjs?v=police-voice1";
 
 const money = value => "$" + value.toLocaleString("en-US");
 

@@ -1,8 +1,8 @@
 // Gameplay, canvas drawing and browser interface.
 import { COLS, ROWS, CELL, START, EXITS, key, position, neighbors,
-    bfs, shortestExit, makeLevel, sum, greedy, brute, dp, randomized } from "./engine.mjs";
+    bfs, shortestExit, makeLevel, sum, greedy, brute, dp, randomized } from "./engine.mjs?v=police-voice1";
 
-import { drawProduct, drawCharacter, drawCabinet, drawFloor, productThumb, playSound, setMuted, loadProductArt } from "./graphics.mjs?v=cinematic2";
+import { drawProduct, drawCharacter, drawCabinet, drawFloor, productThumb, playSound, setMuted, stopSiren, loadProductArt } from "./graphics.mjs?v=police-voice1";
 
 await loadProductArt();
 
@@ -13,11 +13,14 @@ const money = n => "$" + n.toLocaleString("en-US");
 let walls, items, originalItems, guards, player, backpack, capacity, difficulty;
 let phase, practice, seconds, deadline, lastGuardMove, hint, hintPath, finalMessage;
 let facing = 0;
+let captured = false;
 const timeLimits = {1:90,2:75,3:60};
 const guardIntervals = {1:1200,2:900,3:680};
 
 function message(text) { $("message").textContent = text; }
 function makeMission() {
+    stopSiren();
+    captured=false;
     difficulty = Number($("difficulty").value);
     capacity = Number($("capacity").value);
     practice = $("practice").checked;
@@ -37,7 +40,7 @@ function makeMission() {
     $("algorithmResult").replaceChildren();
     $("dpDetails").hidden = true;
     $("dpTable").replaceChildren();
-    message(practice ? "Practice mode — no timer or guards. Walls are still dangerous." : "Move to begin. Avoid obstacles and guards.");
+    message(practice ? "Practice mode — no timer or police. Walls are still dangerous." : "Move to begin. Avoid obstacles and police.");
     drawGame();
 }
 function start() {
@@ -95,8 +98,9 @@ function drawGame() {
         ctx.fillRect(0,0,canvas.width,canvas.height);
         ctx.textAlign="center"; ctx.textBaseline="middle";
         ctx.font="bold 37px Georgia";
-        ctx.fillStyle=phase==="won"?"#79d6a2":"#e57385";
-        ctx.fillText(phase==="won"?"MISSION COMPLETE":"GAME OVER",300,175);
+        ctx.fillStyle=phase==="won"?"#79d6a2":"#f1718c";
+        if(captured){ctx.strokeStyle="#75bfff";ctx.lineWidth=5;ctx.strokeRect(5,5,590,430);ctx.strokeStyle="#e96784";ctx.strokeRect(11,11,578,418);}
+        ctx.fillText(phase==="won"?"MISSION COMPLETE":captured?"BUSTED":"GAME OVER",300,175);
         ctx.fillStyle="#f5e7e7"; ctx.font="18px Arial";
         ctx.fillText(finalMessage,300,225);
         ctx.font="15px Arial"; ctx.fillText("Press R or choose New mission",300,270);
@@ -144,15 +148,20 @@ function updateStats() {
     if (!items.length) $("lootList").textContent="No items remaining.";
 }
 
-function finish(won, reason) {
+function accuracy(value,optimal) {
+    if (!optimal || value===optimal) return "100";
+    return Math.min(99.99, value/optimal*100).toFixed(2).replace(/0+$/,"").replace(/\.$/,"");
+}
+function finish(won, reason, isCapture=false) {
     if (phase==="lost" || phase==="won") return;
     phase=won?"won":"lost";
-    playSound(won?"escape":"fail");
+    captured=isCapture;
+    playSound(won?"escape":captured?"siren":"fail");
     hint=false;
     if (won) {
         const optimal = dp(originalItems,capacity).totalValue;
         const value = sum(backpack).totalValue;
-        const percent = optimal ? Math.round(value/optimal*100) : 0;
+        const percent = accuracy(value,optimal);
         finalMessage="Escaped with "+money(value)+" · "+percent+"% of optimum";
     } else finalMessage=reason;
     message(finalMessage);
@@ -168,7 +177,7 @@ function move(dx,dy) {
     }
     player=key(nx,ny);
     if (dx) facing=dx;
-    if (guards.includes(player)) { finish(false,"A guard caught you!"); return; }
+    if (guards.includes(player)) { finish(false,"The police caught you!",true); return; }
     const here=items.find(item=>item.cell===player);
     message(here ? here.name+" · "+here.weight+" kg · "+money(here.value)+" — press E."
         : EXITS.includes(player) ? "At the exit — press Space to escape." : "Keep moving. Avoid the obstacles.");
@@ -209,7 +218,7 @@ function toggleHint() {
     if (phase==="lost" || phase==="won") return;
     hint=!hint;
     const path=hint?shortestExit(player,walls):null;
-    message(hint ? "BFS shortest exit: "+(path?path.length-1:"no")+" moves. Guards are not considered." : "Exit hint hidden.");
+    message(hint ? "BFS shortest exit: "+(path?path.length-1:"no")+" moves. Police are not considered." : "Exit hint hidden.");
     drawGame();
 }
 
@@ -234,7 +243,7 @@ function tick() {
         updated.push(next);
     }
     guards=updated;
-    if (guards.includes(player)) { finish(false,"A guard caught you!"); return; }
+    if (guards.includes(player)) { finish(false,"The police caught you!",true); return; }
     drawGame();
 }
 
@@ -254,7 +263,7 @@ function renderResults(names) {
         const name=document.createElement("h3"); name.textContent=labels[res.name];
         const value=document.createElement("strong"); value.textContent=money(res.totalValue);
         const meta=document.createElement("p");
-        meta.textContent=res.totalWeight+" / "+capacity+" kg · "+Math.round(best?res.totalValue/best*100:100)+"% of optimum · "+res.ms.toFixed(3)+" ms";
+        meta.textContent=res.totalWeight+" / "+capacity+" kg · "+accuracy(res.totalValue,best)+"% of optimum · "+res.ms.toFixed(3)+" ms";
         const chosen=document.createElement("p"); chosen.textContent=res.selected.map(i=>i.name).join(", ") || "No items";
         card.append(name,value,meta,chosen); root.append(card);
         if (res.name==="dp") renderDP(res.table);
