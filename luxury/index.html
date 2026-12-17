@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#090708">
     <meta name="description" content="A luxury boutique heist game built around the 0/1 Knapsack Problem.">
     <title>Vault Run — Luxury Heist</title>
-    <link rel="stylesheet" href="style.css?v=police-voice1">
+    <link rel="stylesheet" href="style.css?v=approved-voice1">
 </head>
 <body class="home-page">
     <header class="home-nav">
@@ -118,14 +118,16 @@
             </div>
             <div class="intro-screen" id="introScreen" aria-live="off"></div>
             <p id="introCaption" class="intro-caption" aria-live="off"></p>
-            <audio id="introNarration" src="intro-narration.mp3?v=dark-female1" preload="auto"></audio>
+            <audio id="introNarration" src="https://storage.googleapis.com/adm--audio-playback--7d--public/mcp-preview/2521e4b3-6062-4f1d-b957-8672fd5a7586.mp3" preload="none"></audio>
+            <audio id="introAmbience" src="intro-ambience.mp3" preload="auto"></audio>
+            <p id="introAudioStatus" class="intro-audio-status" role="status" hidden></p>
             <div class="intro-footer">
                 <div class="intro-progress" role="progressbar" aria-label="Intro progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div></div></div>
                 <button type="button" id="introEnter" class="home-cta">Enter the vault <span aria-hidden="true">→</span></button>
             </div>
         </div>
     </dialog>
-    <script type="module" src="intro.mjs?v=police-voice1"></script>
+    <script type="module" src="intro.mjs?v=approved-voice1"></script>
     <script type="module">
         import {drawFloor, drawCabinet, drawProduct, drawCharacter, loadProductArt} from "./graphics.mjs?v=police-voice1";
         import {LOOT} from "./engine.mjs?v=police-voice1";

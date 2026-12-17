@@ -277,3 +277,6 @@ kbd { font-family:Arial,sans-serif; font-size:.78rem; color:#f5e7e7; display:inl
 .guard-key { background:#263f68; border:2px solid #8bcaff; box-shadow:inset 2px 0 #d75a77; }
 .intro-caption { color:#f6e5ce; font:italic clamp(.85rem,1.5vw,1.08rem)/1.4 Georgia,serif; text-align:center; min-height:2.8em; max-width:850px; align-self:center; margin:0 0 12px; background:#170b10c9; border-radius:6px; padding:6px 18px; }
 .intro-caption:empty { visibility:hidden; }
+
+.intro-audio-status { color:#dcbd9e; font:normal .8rem/1.4 Arial,sans-serif; text-align:center; margin:0 0 9px; }
+.intro-audio-status[hidden] { display:none; }

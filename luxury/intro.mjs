@@ -53,10 +53,16 @@ const scenes=[
 ];
 const dialog=$("cinematicIntro"), screen=$("introScreen");
 const duration=scenes.at(-1).until;
+let timelineDuration=duration, narrationFailed=false;
 let demoScene = null;
 let start=0,elapsed=0,sceneIndex=-1,frame=0,paused=false,sound=false,playRequest=0;
 const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
-const narration=$("introNarration"), caption=$("introCaption");
+const narration=$("introNarration"), ambience=$("introAmbience"), caption=$("introCaption");
+const audioStatus=$("introAudioStatus"); 
+narration.volume=.91;
+ambience.volume=.70;
+narration.preservesPitch=true;
+ambience.preservesPitch=true;
 const captions=[
     [
         120,
@@ -115,20 +121,63 @@ function updateCaption(ms) {
     if(words!==displayedCaption){displayedCaption=words;caption.textContent=words;}
 }
 function soundLabel(){
-    $("introAudio").textContent=sound?"Mute narration":"Enable narration";
+    $("introAudio").textContent=sound?(narrationFailed?"Mute music":"Mute narration"):"Enable narration";
     $("introAudio").setAttribute("aria-pressed",String(sound));
+}
+function showAudioStatus(message){
+    audioStatus.textContent=message;
+    audioStatus.hidden=!message;
 }
 function silence() {
     playRequest++;
     narration.pause();
+    ambience.pause();
 }
+function visualTime(ms) { return Math.min(duration,ms*duration/timelineDuration); }
+function seekTrack(track, time) {
+    if(track.readyState<1) return;
+    try{
+        const target=Number.isFinite(track.duration)?Math.min(time,Math.max(0,track.duration-.04)):time;
+        if(Math.abs(track.currentTime-target)>.14)track.currentTime=target;
+    }catch {}
+}
+function configureNarration() {
+    if (!Number.isFinite(narration.duration) || narration.duration<=0) return;
+    // Retain the approved pitch and natural pacing; scale the visual clock
+    // to fit the full hosted recording instead of cutting off the final words.
+    const rate=Math.max(.85,Math.min(1.10,narration.duration/(duration/1000)));
+    const oldVisual=visualTime(elapsed);
+    narration.playbackRate=rate;
+    timelineDuration=narration.duration/rate*1000;
+    elapsed=oldVisual*timelineDuration/duration;
+    start=performance.now()-elapsed;
+    ambience.playbackRate=Math.max(.5,Math.min(2,duration/timelineDuration));
+    seekTrack(narration,elapsed*rate/1000);
+    seekTrack(ambience,visualTime(elapsed)/1000);
+}
+function voiceUnavailable() {
+    narrationFailed=true; narration.pause();
+    if(sound && dialog.open)showAudioStatus("Narration unavailable. Music and captions will continue.");
+    soundLabel();
+}
+narration.addEventListener("loadedmetadata",()=>{
+    if(sound && dialog.open)configureNarration();
+});
+narration.addEventListener("error",voiceUnavailable);
 function startNarration() {
     if(!sound || !dialog.open || paused) return;
     const request=++playRequest;
-    narration.currentTime=elapsed/1000;
+    if(!narrationFailed && narration.readyState>=1) configureNarration();
+    seekTrack(ambience,visualTime(elapsed)/1000);
+    ambience.play().catch(()=>{
+        if(request!==playRequest)return;
+        if(narrationFailed)showAudioStatus("Audio unavailable. Captions will continue.");
+    });
+    if(narrationFailed){showAudioStatus("Narration unavailable. Music and captions will continue.");return;}
+    seekTrack(narration,elapsed*narration.playbackRate/1000);
     narration.play().catch(()=>{
         if(request!==playRequest)return;
-        sound=false; soundLabel();
+        voiceUnavailable();
     });
 }
 function renderScene(i) {
@@ -184,7 +233,13 @@ function closeIntro() {
 function resetIntro(withSound=false) {
     cancelAnimationFrame(frame);
     silence(); sound=withSound; soundLabel();
+    timelineDuration=duration;
     elapsed=0;sceneIndex=-1;paused=false;start=performance.now();
+    if(withSound && narrationFailed){
+        narrationFailed=false; narration.load();
+    }
+    showAudioStatus(""); soundLabel();
+    if(withSound && narration.readyState>=1)configureNarration();
     updateCaption(0);
     $("introPause").textContent="Pause";
     $("introPause").setAttribute("aria-pressed","false");
@@ -196,20 +251,25 @@ function resetIntro(withSound=false) {
 }
 function animate(now) {
     if(!dialog.open || paused) return;
-    elapsed=Math.min(duration,now-start);
-    const current=Math.min(scenes.length-1,scenes.findIndex(s=>elapsed<s.until)===-1?scenes.length-1:scenes.findIndex(s=>elapsed<s.until));
+    elapsed=Math.min(timelineDuration,now-start);
+    const visual=visualTime(elapsed);
+    const current=Math.min(scenes.length-1,scenes.findIndex(s=>visual<s.until)===-1?scenes.length-1:scenes.findIndex(s=>visual<s.until));
     if(current!==sceneIndex)renderScene(current);
     if (demoScene && scenes[current].kind === "demo") {
         const sceneStart = current === 0 ? 0 : scenes[current-1].until;
-        demoScene.update(elapsed - sceneStart);
+        demoScene.update(visual - sceneStart);
     }
-    updateCaption(elapsed);
-    if(sound && !narration.paused && narration.readyState>=2 && Math.abs(narration.currentTime-elapsed/1000)>.35) narration.currentTime=elapsed/1000;
-    const progress=elapsed/duration*100;
+    updateCaption(visual);
+    if(sound) {
+        const voiceTarget=elapsed*narration.playbackRate/1000;
+        if(!narrationFailed && !narration.paused && narration.readyState>=2 && Math.abs(narration.currentTime-voiceTarget)>.6)seekTrack(narration,voiceTarget);
+        if(!ambience.paused && ambience.readyState>=2 && Math.abs(ambience.currentTime-visual/1000)>.6)seekTrack(ambience,visual/1000);
+    }
+    const progress=elapsed/timelineDuration*100;
     const progressbar=dialog.querySelector(".intro-progress");
     progressbar.firstElementChild.style.width=progress+"%";
     progressbar.setAttribute("aria-valuenow",String(Math.floor(progress)));
-    if(elapsed<duration)frame=requestAnimationFrame(animate);
+    if(elapsed<timelineDuration)frame=requestAnimationFrame(animate);
     else closeIntro();
 }
 $("introSkip").addEventListener("click",closeIntro);
@@ -233,5 +293,5 @@ $("replayIntro").addEventListener("click",()=>resetIntro(true));
 await loadProductArt();
 showCollection();
 let seen=false;
-try { seen=sessionStorage.getItem("vault-run-narrated-demo-v1")==="seen";sessionStorage.setItem("vault-run-narrated-demo-v1","seen"); } catch {}
+try { seen=sessionStorage.getItem("vault-run-approved-narration-v1")==="seen";sessionStorage.setItem("vault-run-approved-narration-v1","seen"); } catch {}
 if(!seen && !motion.matches)resetIntro();
