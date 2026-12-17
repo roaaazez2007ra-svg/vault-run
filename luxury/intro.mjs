@@ -55,7 +55,7 @@ const dialog=$("cinematicIntro"), screen=$("introScreen");
 const duration=scenes.at(-1).until;
 let timelineDuration=duration, narrationFailed=false;
 let demoScene = null;
-let start=0,elapsed=0,sceneIndex=-1,frame=0,paused=false,sound=false,playRequest=0;
+let start=0,elapsed=0,sceneIndex=-1,frame=0,paused=false,sound=true,playRequest=0,autoplayBlocked=false;
 const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
 const narration=$("introNarration"), ambience=$("introAmbience"), caption=$("introCaption");
 const audioStatus=$("introAudioStatus"); 
@@ -121,8 +121,8 @@ function updateCaption(ms) {
     if(words!==displayedCaption){displayedCaption=words;caption.textContent=words;}
 }
 function soundLabel(){
-    $("introAudio").textContent=sound?(narrationFailed?"Mute music":"Mute narration"):"Enable narration";
-    $("introAudio").setAttribute("aria-pressed",String(sound));
+    $("introAudio").textContent=sound?(autoplayBlocked?"Enable sound":narrationFailed?"Mute music":"Mute narration"):"Enable narration";
+    $("introAudio").setAttribute("aria-pressed",String(sound && !autoplayBlocked));
 }
 function showAudioStatus(message){
     audioStatus.textContent=message;
@@ -157,7 +157,7 @@ function configureNarration() {
 }
 function voiceUnavailable() {
     narrationFailed=true; narration.pause();
-    if(sound && dialog.open)showAudioStatus("Narration unavailable. Music and captions will continue.");
+    if(sound && dialog.open && !autoplayBlocked)showAudioStatus("Narration unavailable. Music and captions will continue.");
     soundLabel();
 }
 narration.addEventListener("loadedmetadata",()=>{
@@ -167,18 +167,30 @@ narration.addEventListener("error",voiceUnavailable);
 function startNarration() {
     if(!sound || !dialog.open || paused) return;
     const request=++playRequest;
+    autoplayBlocked=false;
+    narration.muted=false;
+    ambience.muted=false;
+    showAudioStatus("");
+    soundLabel();
+    function playbackError(error,isVoice) {
+        if(request!==playRequest || !sound || !dialog.open)return;
+        if(error && error.name==="NotAllowedError") {
+            // Browsers may require a user gesture before playing audible media.
+            autoplayBlocked=true;
+            showAudioStatus("Sound is enabled. Tap the intro to hear it from the beginning.");
+            soundLabel();
+        } else if(isVoice) {
+            voiceUnavailable();
+        } else if(narrationFailed && !autoplayBlocked) {
+            showAudioStatus("Audio unavailable. Captions will continue.");
+        }
+    }
     if(!narrationFailed && narration.readyState>=1) configureNarration();
     seekTrack(ambience,visualTime(elapsed)/1000);
-    ambience.play().catch(()=>{
-        if(request!==playRequest)return;
-        if(narrationFailed)showAudioStatus("Audio unavailable. Captions will continue.");
-    });
+    ambience.play().catch(error=>playbackError(error,false));
     if(narrationFailed){showAudioStatus("Narration unavailable. Music and captions will continue.");return;}
     seekTrack(narration,elapsed*narration.playbackRate/1000);
-    narration.play().catch(()=>{
-        if(request!==playRequest)return;
-        voiceUnavailable();
-    });
+    narration.play().catch(error=>playbackError(error,true));
 }
 function renderScene(i) {
     const scene=scenes[i];
@@ -230,9 +242,9 @@ function closeIntro() {
     silence();
     if(dialog.open)dialog.close();
 }
-function resetIntro(withSound=false) {
+function resetIntro(withSound=true) {
     cancelAnimationFrame(frame);
-    silence(); sound=withSound; soundLabel();
+    silence(); sound=withSound; autoplayBlocked=false; soundLabel();
     timelineDuration=duration;
     elapsed=0;sceneIndex=-1;paused=false;start=performance.now();
     if(withSound && narrationFailed){
@@ -284,14 +296,16 @@ $("introPause").addEventListener("click",()=>{
     else{start=performance.now()-elapsed;startNarration();frame=requestAnimationFrame(animate);}
 });
 $("introAudio").addEventListener("click",()=>{
-    if(sound){sound=false;silence();soundLabel();}
+    if(sound && !autoplayBlocked){sound=false;silence();showAudioStatus("");soundLabel();}
     else resetIntro(true); // Replay from the beginning so no spoken instruction is missed.
+});
+dialog.addEventListener("click",event=>{
+    if(sound && autoplayBlocked && !event.target.closest("button"))resetIntro(true);
 });
 dialog.addEventListener("cancel",event=>{event.preventDefault();closeIntro();});
 dialog.addEventListener("close",()=>{cancelAnimationFrame(frame);silence();$("replayIntro").focus({preventScroll:true});});
 $("replayIntro").addEventListener("click",()=>resetIntro(true));
-await loadProductArt();
+const artReady=loadProductArt();
+if(!motion.matches)resetIntro(true);
+await artReady;
 showCollection();
-let seen=false;
-try { seen=sessionStorage.getItem("vault-run-approved-narration-v1")==="seen";sessionStorage.setItem("vault-run-approved-narration-v1","seen"); } catch {}
-if(!seen && !motion.matches)resetIntro();

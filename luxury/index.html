@@ -111,7 +111,7 @@
             <div class="intro-top">
                 <span class="intro-wordmark">VAULT<span> RUN</span></span>
                 <div class="intro-controls">
-                    <button type="button" id="introAudio" aria-pressed="false">Enable narration</button>
+                    <button type="button" id="introAudio" aria-pressed="true">Mute narration</button>
                     <button type="button" id="introPause" aria-pressed="false">Pause</button>
                     <button type="button" id="introSkip">Skip intro →</button>
                 </div>
@@ -127,7 +127,7 @@
             </div>
         </div>
     </dialog>
-    <script type="module" src="intro.mjs?v=approved-voice1"></script>
+    <script type="module" src="intro.mjs?v=autoplay1"></script>
     <script type="module">
         import {drawFloor, drawCabinet, drawProduct, drawCharacter, loadProductArt} from "./graphics.mjs?v=police-voice1";
         import {LOOT} from "./engine.mjs?v=police-voice1";
